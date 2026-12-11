@@ -205,8 +205,10 @@ function build(){
   document.body.insertAdjacentHTML('afterbegin',SYM);
   app.innerHTML='';
   var hero=el('div','hero');
-  hero.innerHTML='<div class="kicker">Vật lí 10 · '+esc(L.chapter||'')+'</div><h1>'+L.title+'</h1><p>'+(L.intro||'')+'</p>'+
-   '<svg class="draw nosub" viewBox="0 0 620 70" aria-hidden="true"><line x1="4" y1="64" x2="616" y2="64" stroke="#D9D4F5" stroke-width="2"/><path d="M6 62 L150 18 L330 18 L470 62 L610 30" fill="none" stroke="#5ec8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  hero.className='hero herocard';
+  hero.innerHTML='<div class="htext"><div class="kicker"><span>Vật lí 10</span>'+esc(L.chapter||'')+'</div><h1>'+L.title+'</h1><p>'+(L.intro||'')+'</p>'+
+   '<div class="steps"><span><i>1</i>Đoán</span><span><i>2</i>Thí nghiệm</span><span><i>3</i>Tự kiểm tra</span><span class="mx">Tối đa '+L.total+' sao</span></div></div>'+
+   '<div class="hart nosub" aria-hidden="true">'+heroArt(L.chapter)+'</div>';
   app.append(hero);
   var prof=el('div','card profile');app.append(prof);
   var prog=el('div','progress');app.append(prog);
@@ -419,6 +421,63 @@ function celebrate(stars){
     P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.l-=.014;ctx.fillStyle='hsla('+p.h+',100%,65%,'+Math.max(0,p.l)+')';ctx.fillRect(p.x,p.y,3,3)});
     raf=requestAnimationFrame(loop)})();
 }
+/* ---- hình minh hoạ đầu bài theo chương ---- */
+function heroArt(ch){
+  var n=+((String(ch||'').match(/Chương\s*(\d+)/)||[])[1]||0);
+  var M='#4F46E5',A='#F59E0B',V='#0369A1',G='#C7C2EE',W='#fff';
+  var mk=function(id,c){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></marker>'};
+  var defs='<defs>'+mk('haM',M)+mk('haA',A)+mk('haV',V)+
+    '<radialGradient id="hb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="'+A+'"/></radialGradient>'+
+    '<radialGradient id="hm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#A5B4FC"/><stop offset="1" stop-color="'+M+'"/></radialGradient></defs>';
+  var t='font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="700" font-size="15"';
+  var arr=function(x1,y1,x2,y2,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="4" stroke-linecap="round" marker-end="url(#ha'+(c===A?'A':c===V?'V':'M')+')"/>'};
+  var b='';
+  if(n===1){ // nguyên tử + thước
+    b='<g transform="translate(100 66)" fill="none" stroke="'+M+'" stroke-width="3"><ellipse rx="62" ry="22"/><ellipse rx="62" ry="22" transform="rotate(60)"/><ellipse rx="62" ry="22" transform="rotate(-60)"/></g>'+
+      '<circle cx="100" cy="66" r="11" fill="url(#hb)"/><circle cx="162" cy="66" r="6" fill="'+V+'"/><circle cx="69" cy="12" r="6" fill="'+V+'"/>'+
+      '<rect x="22" y="118" width="156" height="16" rx="3" fill="'+W+'" stroke="'+G+'" stroke-width="2"/>'+
+      [0,1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){var x=30+i*11.7;return '<line x1="'+x+'" y1="118" x2="'+x+'" y2="'+(i%2?124:128)+'" stroke="'+V+'" stroke-width="1.5"/>'}).join('');
+  }else if(n===2){ // ném ngang: quỹ đạo parabol
+    b='<line x1="10" y1="128" x2="190" y2="128" stroke="'+G+'" stroke-width="3" stroke-linecap="round"/>'+
+      '<rect x="10" y="30" width="30" height="98" rx="4" fill="#E0E7FF" stroke="'+G+'" stroke-width="2"/>'+
+      '<path d="M40 30 Q120 30 172 126" fill="none" stroke="'+M+'" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>'+
+      [[40,30],[76,35],[108,52],[136,79],[158,108]].map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i===2?10:5)+'" fill="'+(i===2?'url(#hb)':'#A5B4FC')+'"/>'}).join('')+
+      arr(108,52,146,70,M)+arr(108,52,108,90,V)+'<text x="150" y="66" fill="'+M+'" '+t+'>v</text><text x="114" y="100" fill="'+V+'" '+t+'>g</text>';
+  }else if(n===3){ // khối hộp chịu lực
+    b='<line x1="10" y1="112" x2="190" y2="112" stroke="'+G+'" stroke-width="3" stroke-linecap="round"/>'+
+      [20,40,60,80,100,120,140,160,180].map(function(x){return '<line x1="'+x+'" y1="114" x2="'+(x-10)+'" y2="126" stroke="'+G+'" stroke-width="2"/>'}).join('')+
+      '<rect x="72" y="62" width="56" height="50" rx="6" fill="url(#hm)"/><text x="93" y="93" fill="#fff" '+t+'>m</text>'+
+      arr(128,87,178,87,A)+arr(72,104,36,104,V)+arr(100,62,100,18,M)+
+      '<text x="168" y="78" fill="'+A+'" '+t+'>F</text><text x="30" y="96" fill="'+V+'" '+t+'>F<tspan font-size="11" dy="4">ms</tspan></text><text x="108" y="28" fill="'+M+'" '+t+'>N</text>';
+  }else if(n===4){ // con lắc: thế năng ↔ động năng
+    b='<line x1="60" y1="12" x2="140" y2="12" stroke="'+G+'" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M44 86 A80 80 0 0 0 156 86" fill="none" stroke="'+G+'" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>'+
+      '<line x1="100" y1="12" x2="47" y2="74" stroke="#A5B4FC" stroke-width="2" stroke-dasharray="4 4"/><circle cx="47" cy="74" r="9" fill="#C7D2FE"/>'+
+      '<line x1="100" y1="12" x2="100" y2="92" stroke="'+M+'" stroke-width="3"/><circle cx="100" cy="12" r="4" fill="'+M+'"/><circle cx="100" cy="98" r="13" fill="url(#hb)"/>'+
+      arr(114,98,150,98,M)+'<text x="18" y="112" fill="'+V+'" '+t+'>W<tspan font-size="11" dy="4">t</tspan></text><text x="154" y="118" fill="'+M+'" '+t+'>W<tspan font-size="11" dy="4">đ</tspan></text>';
+  }else if(n===5){ // hai vật va chạm
+    b='<line x1="10" y1="118" x2="190" y2="118" stroke="'+G+'" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="56" cy="88" r="28" fill="url(#hm)"/><circle cx="140" cy="96" r="20" fill="url(#hb)"/>'+
+      arr(30,46,80,46,M)+arr(170,54,136,54,A)+
+      '<text x="48" y="94" fill="#fff" '+t+'>m₁</text><text x="131" y="102" fill="#7C2D12" '+t+'>m₂</text>'+
+      '<text x="44" y="36" fill="'+M+'" '+t+'>p₁</text><text x="146" y="44" fill="'+A+'" '+t+'>p₂</text>'+
+      '<g stroke="'+A+'" stroke-width="2.5" stroke-linecap="round"><line x1="98" y1="64" x2="98" y2="54"/><line x1="106" y1="70" x2="114" y2="62"/><line x1="90" y1="70" x2="82" y2="62"/></g>';
+  }else if(n===6){ // chuyển động tròn
+    b='<circle cx="100" cy="70" r="54" fill="none" stroke="'+G+'" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>'+
+      '<circle cx="100" cy="70" r="5" fill="'+M+'"/><line x1="100" y1="70" x2="146" y2="42" stroke="#A5B4FC" stroke-width="2"/>'+
+      '<circle cx="146" cy="42" r="11" fill="url(#hb)"/>'+arr(146,42,172,84,M)+arr(146,42,118,59,V)+
+      '<text x="176" y="96" fill="'+M+'" '+t+'>v</text><text x="112" y="86" fill="'+V+'" '+t+'>a<tspan font-size="11" dy="4">ht</tspan></text>';
+  }else if(n===7){ // lò xo treo vật
+    var z='M100 20';for(var i=0;i<8;i++){z+=' L'+(i%2?84:116)+' '+(28+i*9)}z+=' L100 104';
+    b='<line x1="50" y1="14" x2="150" y2="14" stroke="'+G+'" stroke-width="4" stroke-linecap="round"/>'+
+      [60,76,92,108,124,140].map(function(x){return '<line x1="'+x+'" y1="12" x2="'+(x+8)+'" y2="4" stroke="'+G+'" stroke-width="2"/>'}).join('')+
+      '<path d="'+z+'" fill="none" stroke="'+M+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '<rect x="80" y="104" width="40" height="30" rx="5" fill="url(#hb)"/>'+arr(146,104,146,132,V)+'<text x="158" y="124" fill="'+V+'" '+t+'>Δl</text>'+
+      '<line x1="138" y1="104" x2="154" y2="104" stroke="'+V+'" stroke-width="2"/>';
+  }else{
+    b='<circle cx="100" cy="70" r="40" fill="url(#hm)"/>';
+  }
+  return '<svg viewBox="0 0 200 140" role="presentation">'+defs+b+'</svg>'}
 /* ---- khởi động ---- */
 function init(){
   build();subst(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});

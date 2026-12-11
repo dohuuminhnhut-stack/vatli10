@@ -191,3 +191,30 @@ a{color:var(--main2)}
   .trap button:hover{background:#E11D48}
   .submitcard .sendbtn:hover{background:var(--ok)}
 }
+
+/* ===== ĐẦU BÀI (thẻ tiêu đề + hình minh hoạ theo chương) ===== */
+.herocard{position:relative;display:grid;grid-template-columns:1fr 200px;gap:18px;align-items:center;
+  margin:10px 0 6px;padding:22px 22px 18px;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:
+    linear-gradient(rgba(79,70,229,.06) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg,rgba(79,70,229,.06) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(135deg,#FFFFFF 0%,#EEF0FF 55%,#E0E7FF 100%);
+  box-shadow:0 6px 22px rgba(79,70,229,.10)}
+.herocard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--main),var(--accent))}
+.herocard .htext{min-width:0;position:relative;z-index:1}
+.herocard .kicker{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.88rem;color:var(--main2);font-weight:600}
+.herocard .kicker span{background:var(--main);color:#fff;border-radius:99px;padding:2px 10px;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.herocard h1{margin:.35em 0 .3em;font-size:clamp(1.45rem,4.6vw,2.15rem);line-height:1.22;color:#1E1B4B;text-wrap:balance}
+.herocard p{margin:.2em 0 .7em;color:var(--mute);font-size:1rem}
+.herocard .steps{display:flex;flex-wrap:wrap;gap:6px}
+.herocard .steps span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 11px 4px 5px;font-size:.86rem;font-weight:600;color:#312E81}
+.herocard .steps i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#E0E7FF;color:var(--main2);font-size:.75rem}
+.herocard .steps .mx{padding-left:11px;background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.herocard .hart{position:relative;z-index:0;width:200px;height:140px}
+.herocard .hart svg{display:block;width:100%;height:100%;overflow:visible}
+@media (max-width:620px){
+  .herocard{grid-template-columns:1fr;padding:18px 16px 16px}
+  .herocard .hart{position:absolute;right:10px;top:12px;width:92px;height:64px}
+  .herocard .kicker{padding-right:96px;min-height:56px;align-content:flex-start}
+  .herocard h1{margin-top:.2em}
+}
