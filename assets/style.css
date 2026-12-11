@@ -168,3 +168,26 @@ a{color:var(--main2)}
 .trap button{background:#E11D48;color:#fff}
 .trap button:disabled{background:#9CA3AF;color:#fff;opacity:1}
 .opt.bad:disabled,.tfi .tb button.bad:disabled{opacity:1}
+
+/* ===== NỘP BÀI ===== */
+.submitcard .sendbtn{display:block;width:100%;font-size:1.15rem;font-weight:700;padding:14px 18px;min-height:54px;margin:10px 0 6px;background:var(--ok)}
+.submitcard .sendbtn:hover{background:#15803D}
+.submitcard .sendbtn:disabled{opacity:.7}
+.sendst{border-radius:12px;font-size:.98rem}
+.sendst:empty{display:none}
+.sendst.wait{padding:10px 12px;background:#E0E7FF;color:#312E81;border:1px solid var(--main)}
+.sendst.good{padding:10px 12px;background:#DCFCE7;color:#14532D;border:1px solid var(--ok);font-weight:600}
+.sendst.bad{padding:10px 12px;background:#FEE2E2;color:#7F1D1D;border:1px solid var(--bad)}
+.submitcard .fallback .row{margin-top:8px}
+.submitcard > button.ghost{margin-top:8px}
+
+/* ===== MÀN CẢM ỨNG (iPhone/iPad): bỏ hiệu ứng hover bị "dính" sau khi chạm ===== */
+@media (hover:none){
+  button.ghost:hover{background:transparent}
+  .opt:not(.sel):not(.good):not(.bad):hover,.tfi .tb button:not(.sel):not(.good):not(.bad):hover{background:var(--card2);border-color:var(--line)}
+  .opt:not(.sel):not(.good):not(.bad):disabled:hover,.tfi .tb button:not(.sel):not(.good):not(.bad):disabled:hover{background:#F3F4F6;border-color:#E5E7EB}
+  .conf button:hover{background:#fff}
+  .nextbar button:hover{background:var(--accent)}
+  .trap button:hover{background:#E11D48}
+  .submitcard .sendbtn:hover{background:var(--ok)}
+}

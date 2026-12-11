@@ -214,7 +214,7 @@ function build(){
   // profile
   var P=null;try{P=JSON.parse(store(PKEY)||'null')}catch(e){}
   prof.innerHTML=(P&&P.name?'<h3>Chào lại '+esc(P.name)+'!</h3>':'<h3>Bước 0 · Em là ai?</h3>')+
-   '<p class="cool-note">Thầy/cô cần biết bài này của ai. Thông tin chỉ nằm trong máy em và trong mã nộp bài.</p>'+
+   '<p class="cool-note">Thầy/cô cần biết bài này của ai. Thông tin được lưu trên máy em và gửi cho thầy/cô khi em bấm Nộp bài.</p>'+
    '<label class="f">Họ và tên<input type="text" id="pn" autocomplete="name" value="'+esc(P?P.name||'':'')+'"></label>'+
    '<label class="f">Lớp<input type="text" id="pc" value="'+esc(P?P.cls||'':'')+'"></label>'+
    '<label class="f">Trường<input type="text" id="ps" value="'+esc(P?P.school||'':'')+'"></label>'+
@@ -339,18 +339,30 @@ function revealSummary(sum,lockBox){
   sum.append(el('details',null,'<summary>Bảng số liệu chi tiết (cho thầy/cô)</summary><table class="dt"><tr><th>Mục</th><th>Sao</th><th>Nghĩ (s)</th><th>Tổng (s)</th><th>Số sai</th><th>Cờ</th></tr>'+rows+'</table>'));
   // nộp bài
   var code=makeCode(T);
-  var sub=el('div','card',null);
-  sub.innerHTML='<h3>Nộp bài cho thầy/cô</h3><p>Sao chép mã này và gửi theo cách thầy/cô yêu cầu (Google Form hoặc Zalo).</p><textarea class="code nosub" readonly id="code"></textarea>';
+  var sid=L.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  var sub=el('div','card submitcard',null);
+  sub.innerHTML='<h3>Nộp bài cho thầy/cô</h3><p>Bấm <b>Nộp bài</b> để gửi kết quả cho thầy/cô. Chờ đến khi hiện dòng chữ xanh “Đã nộp thành công”.</p>'+
+    '<button type="button" class="sendbtn">📤 Nộp bài</button><div class="sendst" aria-live="polite"></div>'+
+    '<details class="fallback"><summary>Không nộp được? Dùng mã nộp bài</summary><p>Sao chép mã này và gửi cho thầy/cô qua Zalo.</p><textarea class="code nosub" readonly id="code"></textarea></details>';
   sub.querySelector('textarea').value=code;
+  var sb=sub.querySelector('.sendbtn'),st=sub.querySelector('.sendst');
+  function setSt(cls,msg){st.className='sendst '+cls;st.innerHTML=msg}
+  if(!window.SUBMIT_URL){sb.disabled=true;setSt('bad','Thầy/cô chưa cài địa chỉ nhận bài. Em mở mục “Không nộp được?” bên dưới để lấy mã nộp.')}
+  sb.onclick=function(){
+    sb.disabled=true;sb.textContent='Đang gửi…';setSt('wait','Đang gửi bài, em đừng đóng trang…');
+    queueAdd({sid:sid,code:code});
+    sendCode(sid,code,function(ok){
+      if(ok){queueDel(sid);sb.textContent='✅ Đã nộp';setSt('good','Đã nộp thành công lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'. Thầy/cô đã nhận được bài của em.')}
+      else{sb.disabled=false;sb.textContent='📤 Gửi lại';setSt('bad','Chưa gửi được (mạng yếu hoặc mất mạng). Em bấm “Gửi lại”. Bài đã được lưu trên máy, lần sau mở trang có mạng sẽ tự gửi. Nếu vẫn lỗi, dùng mã nộp bên dưới.');sub.querySelector('.fallback').open=true}
+    })};
   var row=el('div','row');
   var bc=el('button',null,'📋 Sao chép mã');bc.type='button';
   bc.onclick=function(){var t=$('#code');t.select();var okc=false;try{navigator.clipboard.writeText(code);okc=true}catch(e){}if(!okc){try{document.execCommand('copy')}catch(e){}}toast('Đã sao chép mã nộp bài')};
   row.append(bc);
   if(navigator.share){var bs=el('button','ghost','Chia sẻ');bs.type='button';bs.onclick=function(){navigator.share({title:'Bài làm '+L.title,text:code}).catch(function(){})};row.append(bs)}
   var bd=el('button','ghost','Tải file');bd.type='button';bd.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download='ma-nop-'+L.id+'.txt';a.click()};row.append(bd);
-  if(window.SUBMIT_URL){var bg=el('button',null,'Gửi thẳng');bg.type='button';bg.onclick=function(){fetch(window.SUBMIT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:code}).then(function(r){if(!r.ok)throw Error();return r.json()}).then(function(result){if(!result.ok)throw Error();toast('Đã lưu kết quả vào Google Sheets.')}).catch(function(){toast('Gửi lỗi, hãy dùng nút sao chép.')})};row.append(bg)}
-  var br=el('button','ghost','Làm lại');br.type='button';br.onclick=function(){location.reload()};row.append(br);
-  sub.append(row);sum.append(sub);
+  var br=el('button','ghost','Làm lại');br.type='button';br.onclick=function(){location.reload()};
+  sub.querySelector('.fallback').append(row);sub.append(br);sum.append(sub);
   scrollTo(sum);
 }
 function f1(x){return x==null?'':(Math.round(x*10)/10).toString().replace('.',',')}
@@ -364,8 +376,26 @@ function review(it){
   else{h+=shortT(it.tf.t);it.tf.s.forEach(function(s,i){if(r.answers[i]!==s.v)h+='<br>• '+s.t+' → <b>'+(s.v?'Đúng':'Sai')+'</b>. '+s.e})}
   return h+'</div>'}
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+/* ---- gửi bài về Google Sheet (JSONP để biết chắc đã nhận; chạy được trên Safari iPhone/iPad) ---- */
+var QKEY='vl10:pending';
+function queueGet(){try{return JSON.parse(store(QKEY)||'[]')}catch(e){return []}}
+function queueAdd(it){var q=queueGet().filter(function(x){return x.sid!==it.sid});q.push(it);store(QKEY,JSON.stringify(q.slice(-20)))}
+function queueDel(sid){store(QKEY,JSON.stringify(queueGet().filter(function(x){return x.sid!==sid})))}
+function sendCode(sid,code,cb){
+  var done=false,cbn='__vlcb'+Math.random().toString(36).slice(2),s=document.createElement('script');
+  function fin(ok){if(done)return;done=true;clearTimeout(tm);try{delete window[cbn]}catch(e){window[cbn]=undefined}s.remove();
+    if(!ok){try{fetch(window.SUBMIT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sid:sid,code:code})}).catch(function(){})}catch(e){}}
+    cb(ok)}
+  window[cbn]=function(r){fin(!!(r&&r.ok))};
+  var u=window.SUBMIT_URL+(window.SUBMIT_URL.indexOf('?')<0?'?':'&')+'sid='+encodeURIComponent(sid)+'&code='+encodeURIComponent(code)+'&callback='+cbn;
+  s.src=u;s.async=true;s.onerror=function(){fin(false)};
+  var tm=setTimeout(function(){fin(false)},20000);
+  document.head.append(s)}
+function flushQueue(){
+  if(!window.SUBMIT_URL||navigator.onLine===false)return;
+  queueGet().forEach(function(it){sendCode(it.sid,it.code,function(ok){if(ok){queueDel(it.sid);toast('Bài nộp trước đó (chưa gửi được) nay đã gửi xong.')}})})}
 function makeCode(T){
-  var o={v:2,lesson:L.id,name:S.profile.name,cls:S.profile.cls,school:S.profile.school,stars:T.stars,total:L.total,at:new Date().toISOString(),
+  var o={v:2,lesson:L.id,title:L.title,name:S.profile.name,cls:S.profile.cls,school:S.profile.school,stars:T.stars,total:L.total,at:new Date().toISOString(),
    mins:Math.round((Date.now()-S.startedAt)/600)/100,
    items:items.map(function(it){var r=S.R[it.id];return {id:it.id,star:r.star?1:0,think:r.tFirst==null?null:Math.round(r.tFirst*10)/10,total:r.tTotal==null?null:Math.round(r.tTotal*10)/10,wrong:r.attempts?r.attempts.length-1:(r.wrong||0),conf:r.conf||null,flags:r.flags||[]}})};
   return 'VL10.'+b64(JSON.stringify(o))}
@@ -392,7 +422,8 @@ function celebrate(stars){
 /* ---- khởi động ---- */
 function init(){
   build();subst(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});
-  window.__vl={S:S,items:items,lab:lab,L:L};
+  window.__vl={S:S,items:items,lab:lab,L:L,finish:finish};
+  setTimeout(flushQueue,1500);window.addEventListener('online',flushQueue);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
