@@ -59,7 +59,7 @@ window.LESSON_TN={id:"VL10-07",
    if(st.a===0)kind=(v===0?'đứng yên':'chuyển động đều');
    else if(v===0)kind='vừa dừng lại tức thời';
    else kind=(v*st.a>0?'nhanh dần':'chậm dần')+(v<0?' (theo chiều âm)':'');
-   return '<div>v = v_0 + a·t<b>'+F(v,1)+' m/s</b></div><div>d = v_0·t + ½a·t²<b>'+F(d,1)+' m</b></div><div>v² − v_0² = 2·a·d<b>'+F(v*v-st.v0*st.v0,1)+' = '+F(2*st.a*d,1)+'</b></div><div>Lúc này xe<b>'+kind+'</b></div><div class="cool-note" style="grid-column:1/-1;background:none;border:0;padding:0">Mỗi chấm trắng trên đường là vị trí xe sau mỗi 1 giây.</div>';
+   return '<div>v = v_0 + a·t<b>'+F(v,1)+' m/s</b></div><div>d = v_0·t + ½a·t²<b>'+F(d,1)+' m</b></div><div>v² − v_0² = 2·a·d<b>'+F(v*v-st.v0*st.v0,1)+' = '+F(2*st.a*d,1)+'</b></div><div>Lúc này xe<b>'+kind+'</b></div><div class="cool-note" style="grid-column:1/-1;background:none;border:0;padding:0">Mỗi chấm tròn trên đường là vị trí xe sau mỗi 1 giây.</div>';
   }},
  retest:function(){
   for(var tries=0;tries<50;tries++){

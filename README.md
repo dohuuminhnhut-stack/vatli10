@@ -56,7 +56,6 @@ Trên mạng, hai công cụ mở được tại:
 |---|---|
 | `index.html` | Mục lục 23 bài. |
 | `bai-01.html` … `bai-23.html` | Khung trang từng bài: chỉ nạp các file ở trên theo thứ tự `he-thong/style.css` → `giao-dien/theme.css` → `nop-bai/config.js` → `he-thong/labkit.js` → `noi-dung/bai-XX.js` → `he-thong/thi-nghiem/bai-XX.js` → `he-thong/engine.js`. |
-| `v2/` | Bản xem thử giao diện cũ (chép tay, cấu trúc cũ). Học sinh không dùng. |
 
 ## Đưa bản sửa lên mạng
 
