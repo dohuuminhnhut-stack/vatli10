@@ -143,10 +143,14 @@ function tfBlock(box,tf,o){
 var lab={st:{},raf:0,ta:0,timer:0};
 function buildLab(){
   var cfg=typeof L.lab==='function'?L.lab():L.lab;lab.cfg=cfg;
+  /* Bàn thí nghiệm: hình + số liệu (khung dính) | đề nhiệm vụ đang làm + thanh trượt.
+     Nhiệm vụ đang làm luôn nằm sát thanh trượt; nhiệm vụ đã xong dồn xuống dưới bàn. */
   var wrap=el('div','labwrap glock');
-  var fr=el('div','graphframe'),gs=el('div','gsvg');fr.append(gs);wrap.append(fr);
-  wrap.append(el('div','rot','Xoay ngang điện thoại để đồ thị to hơn.'));
-  var out=el('div','readout');wrap.append(out);
+  var stage=el('div','lab-stage'),side=el('div','lab-side');
+  var fr=el('div','graphframe'),gs=el('div','gsvg');fr.append(gs);stage.append(fr);
+  var out=el('div','readout');stage.append(out);
+  var task=el('div','lab-task'),done=el('div','lab-done');
+  side.append(task);wrap.append(stage,side,done);
   var play=el('button','ghost','▶ Chạy lại hoạt ảnh');play.type='button';
   cfg.sliders.forEach(function(s){lab.st[s.k]=s.val});
   var ctrls=el('div','ctrls');
@@ -160,9 +164,9 @@ function buildLab(){
     inp.addEventListener('change',function(){upd();S.moves++;if(lab.onMove)lab.onMove();schedulePlay()});
     ['pointerdown','touchstart'].forEach(function(ev){inp.addEventListener(ev,function(){stopAnim();lab.ta=lab.st.t;draw()},{passive:true})});
     row.append(sl,inp);ctrls.append(row);s.el=inp});
-  wrap.append(ctrls);wrap.append(play);
+  side.append(ctrls,play,el('div','rot','Xoay ngang điện thoại để đồ thị to hơn.'));
   play.onclick=function(){runAnim()};
-  lab.gs=gs;lab.out=out;lab.wrap=wrap;
+  lab.gs=gs;lab.out=out;lab.wrap=wrap;lab.stage=stage;lab.task=task;lab.done=done;
   function draw(){gs.innerHTML=cfg.svg(lab.st,lab.ta);out.innerHTML=cfg.out(lab.st)}
   lab.draw=draw;lab.ta=lab.st.t;draw();
   function stopAnim(){cancelAnimationFrame(lab.raf);clearTimeout(lab.timer)}
@@ -174,6 +178,20 @@ function buildLab(){
   lab.run=runAnim;
   return wrap;
 }
+/* đưa thẻ nhiệm vụ lên bàn (sát thanh trượt) / trả về chỗ cũ trong danh sách đã xong */
+function labTake(it){
+  if(!it.inLab||!lab.task||it.card.parentNode===lab.task)return;
+  it.home=document.createComment(it.id);it.card.before(it.home);
+  lab.task.append(it.card)}
+function labRelease(it){
+  if(!it.home)return;it.home.replaceWith(it.card);it.home=null}
+/* cuộn sao cho đề nhiệm vụ nằm ngay dưới khung hình đang dính (điện thoại) hoặc cả bàn vào khung (máy tính) */
+function labFocus(){
+  var two=matchMedia('(min-width:900px)').matches;
+  var pv=lab.wrap.previousElementSibling,tgt=two?(pv&&pv.classList.contains('sec')?pv:lab.wrap):lab.task;
+  var st=getComputedStyle(lab.stage).position==='sticky'&&!two?lab.stage.getBoundingClientRect().height:0;
+  var y=tgt.getBoundingClientRect().top+window.scrollY-st-8;
+  try{window.scrollTo({top:Math.max(0,y),behavior:REDUCED?'auto':'smooth'})}catch(x){window.scrollTo(0,y)}}
 
 /* ---- nhiệm vụ ---- */
 function missionBlock(box,m,o){
@@ -202,7 +220,7 @@ function missionBlock(box,m,o){
       fb.append(el('div','fb good','<b>Đúng rồi.</b> '+m.d+(rec.star?'':'<br><small>Câu này không có sao vì '+why+'.</small>')));
       fb.append(el('div','keep','<b>Ghi nhớ:</b> '+m.k));
       o.onDone(rec)}
-    else{rec.wrong++;fb.innerHTML='';fb.append(el('div','fb bad','Chưa khớp đề. Đọc lại yêu cầu rồi chỉnh tiếp (đồ thị và các ô số liệu ở trên sẽ giúp em kiểm tra).'))}};
+    else{rec.wrong++;fb.innerHTML='';fb.append(el('div','fb bad','Chưa khớp đề. Đọc lại yêu cầu rồi chỉnh tiếp (nhìn đồ thị và các ô số liệu để kiểm tra).'))}};
   return rec;
 }
 
@@ -244,7 +262,7 @@ function build(){
     var card=el('div','card step glock');card.dataset.id=it.id;
     var head=el('div','qhead',star(false,'st')+'<div class="qt">'+it.title+'<span class="tag">'+(it.kind==='ms'?'Nhiệm vụ kéo thanh trượt':it.kind==='tf'?'4 ý, đúng ít nhất 3 ý thì được sao':'1 câu hỏi')+'</span></div>');
     card.append(head);var body=el('div','body');card.append(body);it.card=card;it.body=body;it.head=head;
-    (it.inLab?labwrap:cont).append(card)});
+    (it.inLab?lab.done:cont).append(card)});
   items.forEach(function(it){S.R[it.id]={id:it.id,pending:true}});
   renderProgress(prog);
   S.prog=prog;S.cont=cont;
@@ -329,8 +347,9 @@ function unlock(n){
       if(it.retest&&!rec.ok1)rec.flags.push('sai khi đổi số');
       complete(it,rec)}})}
   else if(it.kind==='tf'){it.rec=tfBlock(it.body,it.tf,{onDone:function(rec){complete(it,rec)}})}
-  else if(it.kind==='ms'){lab.draw();lab.run&&lab.run();it.rec=missionBlock(it.body,it.m,{lost:lost,onLost:onLost,onDone:function(rec){complete(it,rec)}})}
-  scrollTo(it.secEl&&!it.secEl.classList.contains('glock')?it.secEl:it.card);
+  else if(it.kind==='ms'){labTake(it);lab.draw();lab.run&&lab.run();it.rec=missionBlock(it.body,it.m,{lost:lost,onLost:onLost,onDone:function(rec){complete(it,rec)}})}
+  if(it.inLab)labFocus();
+  else scrollTo(it.secEl&&!it.secEl.classList.contains('glock')?it.secEl:it.card);
 }
 function complete(it,rec){
   rec.id=it.id;rec.kind=it.kind;rec.pending=false;S.R[it.id]=rec;
@@ -340,7 +359,7 @@ function complete(it,rec){
   renderProgress(S.prog);
   var nxt=items[it.n+1];
   var bar=el('div','nextbar');var b=el('button',null,nxt?'Tiếp: '+nxt.title+' →':'Xong! Xem bẫy tư duy →');b.type='button';
-  b.onclick=function(){bar.remove();if(nxt)unlock(nxt.n);else finish()};
+  b.onclick=function(){bar.remove();labRelease(it);if(nxt)unlock(nxt.n);else finish()};
   bar.append(b);it.card.append(bar);
   if(!nxt)setTimeout(function(){bar.scrollIntoView({block:'center'})},50);
 }
